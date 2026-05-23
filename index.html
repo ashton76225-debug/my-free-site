@@ -1,248 +1,62 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Lumo AI</title>
-
 <style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:Arial, sans-serif;
-}
-
-body{
-    display:flex;
-    height:100vh;
-    background:#0f172a;
-    color:white;
-}
-
-/* SIDEBAR */
-
-.sidebar{
-    width:260px;
-    background:#111827;
-    border-right:1px solid #1f2937;
-    display:flex;
-    flex-direction:column;
-    padding:15px;
-}
-
-.logo{
-    font-size:28px;
-    font-weight:bold;
-    margin-bottom:20px;
-    color:#60a5fa;
-}
-
-.new-chat{
-    background:#2563eb;
-    border:none;
-    color:white;
-    padding:12px;
-    border-radius:10px;
-    cursor:pointer;
-    margin-bottom:20px;
-    transition:0.2s;
-}
-
-.new-chat:hover{
-    background:#1d4ed8;
-}
-
-.chat-list{
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-    overflow-y:auto;
-}
-
-.chat-item{
-    background:#1f2937;
-    padding:12px;
-    border-radius:10px;
-    cursor:pointer;
-    transition:0.2s;
-}
-
-.chat-item:hover{
-    background:#374151;
-}
-
-/* MAIN CHAT */
-
-.main{
-    flex:1;
-    display:flex;
-    flex-direction:column;
-}
-
-.topbar{
-    padding:18px;
-    border-bottom:1px solid #1f2937;
-    font-size:20px;
-    font-weight:bold;
-    background:#111827;
-}
-
-.chat-container{
-    flex:1;
-    padding:20px;
-    overflow-y:auto;
-    display:flex;
-    flex-direction:column;
-    gap:15px;
-}
-
-/* CHAT BUBBLES */
-
-.message{
-    max-width:70%;
-    padding:14px;
-    border-radius:18px;
-    line-height:1.4;
-    word-wrap:break-word;
-}
-
-.user{
-    align-self:flex-end;
-    background:#2563eb;
-}
-
-.ai{
-    align-self:flex-start;
-    background:#1e293b;
-}
-
-/* INPUT */
-
-.input-area{
-    padding:20px;
-    border-top:1px solid #1f2937;
-    display:flex;
-    gap:10px;
-    background:#111827;
-}
-
-.input-area input{
-    flex:1;
-    padding:15px;
-    border:none;
-    border-radius:12px;
-    background:#1f2937;
-    color:white;
-    outline:none;
-    font-size:16px;
-}
-
-.input-area button{
-    padding:15px 20px;
-    border:none;
-    border-radius:12px;
-    background:#2563eb;
-    color:white;
-    cursor:pointer;
-    font-size:16px;
-    transition:0.2s;
-}
-
-.input-area button:hover{
-    background:#1d4ed8;
-}
-
-@media(max-width:700px){
-    .sidebar{
-        display:none;
-    }
-
-    .message{
-        max-width:90%;
-    }
-}
+body { margin:0; font-family:Arial; display:flex; height:100vh; background:#0b0f19; color:white; }
+.sidebar { width:240px; background:#111827; padding:10px; }
+.main { flex:1; display:flex; flex-direction:column; }
+.chat { flex:1; overflow-y:auto; padding:15px; display:flex; flex-direction:column; gap:10px; }
+.msg { padding:10px; border-radius:10px; max-width:70%; white-space:pre-wrap; }
+.user { background:#2563eb; align-self:flex-end; }
+.ai { background:#1f2937; align-self:flex-start; }
+.input { display:flex; padding:10px; gap:10px; background:#111827; }
+input { flex:1; padding:10px; border:none; border-radius:8px; background:#1f2937; color:white; }
+button { padding:10px; border:none; border-radius:8px; background:#2563eb; color:white; }
 </style>
 </head>
-
 <body>
 
-<!-- SIDEBAR -->
-
 <div class="sidebar">
-    <div class="logo">Lumo AI</div>
-
-    <button class="new-chat">+ New Chat</button>
-
-    <div class="chat-list">
-        <div class="chat-item">Coding Help</div>
-        <div class="chat-item">Website Ideas</div>
-        <div class="chat-item">Python Project</div>
-    </div>
+<h3>Lumo AI</h3>
+<div id="chats">default</div>
 </div>
 
-<!-- MAIN -->
-
 <div class="main">
+<div id="box" class="chat"></div>
 
-    <div class="topbar">
-        Lumo AI
-    </div>
-
-    <div class="chat-container" id="chatContainer">
-
-        <div class="message ai">
-            Hello! I'm Lumo AI 👋
-        </div>
-
-    </div>
-
-    <div class="input-area">
-        <input type="text" id="userInput" placeholder="Message Lumo AI...">
-        <button onclick="sendMessage()">Send</button>
-    </div>
-
+<div class="input">
+<input id="inp" placeholder="Message Lumo AI...">
+<button onclick="send()">Send</button>
+</div>
 </div>
 
 <script>
-function sendMessage(){
+let chatId = "default";
 
-    const input = document.getElementById("userInput");
-    const chatContainer = document.getElementById("chatContainer");
+function add(role, text){
+    const div = document.createElement("div");
+    div.className = "msg " + role;
+    div.textContent = text;
+    document.getElementById("box").appendChild(div);
+}
 
-    if(input.value.trim() === "") return;
+async function send(){
+    const input = document.getElementById("inp");
+    const text = input.value;
+    if(!text) return;
 
-    // USER MESSAGE
-
-    const userMessage = document.createElement("div");
-    userMessage.classList.add("message", "user");
-    userMessage.textContent = input.value;
-
-    chatContainer.appendChild(userMessage);
-
-    const userText = input.value;
-
+    add("user", text);
     input.value = "";
 
-    // FAKE AI RESPONSE
+    const res = await fetch("http://127.0.0.1:5000/chat", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({message:text, chat_id:chatId})
+    });
 
-    setTimeout(() => {
-
-        const aiMessage = document.createElement("div");
-        aiMessage.classList.add("message", "ai");
-
-        aiMessage.textContent =
-            "fuck off and use claude nigger";
-
-        chatContainer.appendChild(aiMessage);
-
-        chatContainer.scrollTop =
-            chatContainer.scrollHeight;
-
-    }, 700);
-
-    chatContainer.scrollTop =
-        chatContainer.scrollHeight;
+    const data = await res.json();
+    add("ai", data.reply);
 }
 </script>
 
